@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡Fiesta de Halloween! | Me Apunto</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+       /* ------------------------------------- */
+       /* ESTILOS GENERALES Y FONDO */
+       /* ------------------------------------- */
+       :root {
+           --color-principal: #FF6600; /* Naranja Halloween */
+           --color-secundario: #4b0082; /* Morado Oscuro */
+           --color-texto: #ffffff;
+           --color-fondo-oscuro: #1a1a1a;
+           --font-titulo: 'Creepster', cursive;
+           --font-texto: 'Roboto', sans-serif;
+       }
+       body {
+           font-family: var(--font-texto);
+           color: var(--color-texto);
+           margin: 0;
+           padding: 0;
+           min-height: 100vh;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           flex-direction: column;
+           background-color: var(--color-fondo-oscuro);
+           position: relative;
+           overflow: hidden; /* Evita barras de desplazamiento no deseadas */
+       }
+       /* Capa oscura para mejorar la legibilidad */
+       .overlay {
+           position: fixed;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           background-color: rgba(0, 0, 0, 0.7);
+           z-index: 1; /* Ahora está sobre el video y la telaraña pero debajo del contenido */
+       }
+       /* Fondo de Telaraña (Imagen estática) - Z-index corregido */
+       .spider-background {
+           position: fixed;
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           background-image: url('URL_DE_TU_IMAGEN_TELARAÑA.png'); /* REEMPLAZA ESTA URL */
+           background-size: cover;
+           background-position: center top;
+           opacity: 0.7;
+           z-index: -1; /* Estará bajo el overlay y el contenido, pero sobre el video cuando aparezca */
+       }
+       /* Contenedor principal para centrar el contenido */
+       .container {
+           width: 90%;
+           max-width: 800px;
+           padding: 40px 20px;
+           text-align: center;
+           background-color: rgba(0, 0, 0, 0.75); /* Un poco más opaco para que resalte */
+           border-radius: 15px;
+           box-shadow: 0 0 25px rgba(255, 102, 0, 0.5);
+           transition: all 0.5s ease-in-out;
+           margin: 20px 0;
+           position: relative; /* Para que su z-index funcione correctamente */
+           z-index: 10; /* Siempre sobre todo lo demás */
+       }
+       /* ------------------------------------- */
+       /* ESTILOS DE VIDEO DE FONDO (CLAVE PARA RESPONSIVE Y VERTICAL) */
+       /* ------------------------------------- */
+       .video-container {
+           position: fixed; /* Usar fixed para cubrir toda la pantalla */
+           top: 0;
+           left: 0;
+           width: 100%;
+           height: 100%;
+           overflow: hidden;
+           z-index: 0; /* Estará debajo del overlay y el contenido, pero sobre la telaraña */
+           opacity: 0.3;
+       }
+       .video-container video {
+           min-width: 100vw;
+           min-height: 100vh;
+           width: auto;
+           height: auto;
+           position: absolute;
+           top: 50%;
+           left: 50%;
+           transform: translate(-50%, -50%);
+       }
+       .hidden {
+           display: none;
+           opacity: 0;
+           transform: translateY(20px);
+       }
+       /* ------------------------------------- */
+       /* ESTILOS DE TEXTO, TÍTULOS Y BOTONES (Optimizados para Vertical) */
+       /* ------------------------------------- */
+       h1 {
+           font-family: var(--font-titulo);
+           font-size: 3.5rem;
+           color: var(--color-principal);
+           text-shadow: 4px 4px 0 var(--color-secundario);
+           margin-bottom: 20px;
+       }
+       h2 {
+           font-family: var(--font-titulo);
+           font-size: 2.5rem;
+           color: var(--color-principal);
+           margin-top: 0;
+       }
+       p {
+           font-size: 1.1rem;
+           line-height: 1.6;
+       }
+       .rules-list {
+           list-style: none;
+           padding: 0;
+           font-size: 1.2rem;
+           margin-bottom: 30px;
+       }
+       .rules-list li {
+           background: rgba(255, 255, 255, 0.1);
+           padding: 10px;
+           margin: 8px 0;
+           border-left: 5px solid var(--color-principal);
+           border-radius: 5px;
+           text-align: left;
+       }
+       /* Botones en una línea y centrados */
+       .btn-group {
+           display: flex;
+           justify-content: center; /* Centra los botones horizontalmente */
+           gap: 20px; /* Espacio entre los botones */
+           margin-top: 30px;
+       }
+       .btn-group button {
+           cursor: pointer;
+           padding: 15px 40px; /* Más padding para un botón más grande */
+           border: none;
+           border-radius: 50px;
+           font-size: 1.3rem; /* Texto de botón más grande */
+           font-weight: bold;
+           transition: all 0.3s ease;
+           text-transform: uppercase;
+           box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+           min-width: 120px; /* Ancho mínimo para que no se hagan demasiado pequeños */
+       }
+       /* Botón de Aceptación (Sí / Me Apunto) */
+       .btn-yes, .btn-apunto {
+           background-color: var(--color-principal);
+           color: var(--color-fondo-oscuro);
+           border: 2px solid var(--color-principal);
+       }
+       .btn-yes:hover, .btn-apunto:hover {
+           background-color: #ff8833;
+           transform: translateY(-3px) scale(1.02);
+           box-shadow: 0 8px 20px rgba(255, 102, 0, 0.6);
+       }
+       /* Botón de Negación (No) */
+       .btn-no {
+           background-color: transparent;
+           color: var(--color-principal);
+           border: 2px solid var(--color-principal);
+       }
+       .btn-no:hover {
+           background-color: var(--color-principal);
+           color: var(--color-fondo-oscuro);
+           transform: translateY(-3px) scale(1.02);
+       }
+       /* Imágenes de Calabazas */
+       .pumpkin-images {
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           margin: 30px 0; /* Espacio arriba y abajo */
+           /* Se recomienda usar una imagen con las 4 calabazas juntas o un collage */
+       }
+       .pumpkin-images img {
+           max-width: 80%; /* Para que no ocupe todo el ancho en pantallas grandes */
+           height: auto;
+           margin: 0 auto; /* Centra la imagen si es solo una */
+           display: block; /* Elimina espacios extra que puedan aparecer con display inline */
+       }
+       /* ------------------------------------- */
+       /* MEDIA QUERIES (RESPONSIVE) */
+       /* ------------------------------------- */
+       @media (max-width: 768px) {
+           .container {
+               padding: 30px 15px;
+           }
+           h1 {
+               font-size: 2.8rem;
+           }
+           h2 {
+               font-size: 2.2rem;
+           }
+           .btn-group {
+               gap: 15px; /* Menos espacio entre botones en móvil */
+           }
+           .btn-group button {
+               padding: 12px 25px;
+               font-size: 1.1rem;
+               min-width: 100px; /* Reducir el ancho mínimo si es necesario */
+           }
+           .pumpkin-images img {
+               max-width: 90%; /* Las calabazas ocupan más espacio en móvil */
+           }
+       }
+       @media (max-width: 480px) {
+           h1 {
+               font-size: 2rem;
+           }
+           .btn-group button {
+               font-size: 1rem;
+               padding: 10px 15px;
+           }
+           .rules-list {
+               font-size: 1rem;
+           }
+       }
+</style>
+</head>
+<body>
+<div class="spider-background"></div>
+<div id="video-bg" class="video-container hidden">
+<video id="halloween-video" loop muted autoplay playsinline>
+<source src="Https://cdn.pixabay.com/video/2021/10/30/93945-641767615_large.mp4" type="video/mp4">
+           Tu navegador no soporta el tag de video.
+</video>
+</div>
+<div class="overlay"></div>
+<div class="container">
+<div id="step-1" class="step visible">
+<h1>¿Quieres ir a la fiesta de Halloween?</h1>
+<div class="pumpkin-images">
+<img src="URL_DE_TU_IMAGEN_CALABAZAS.png" alt="Calabazas de Halloween">
+</div>
+<div class="btn-group">
+<button class="btn-yes" onclick="showStep(2)">SÍ</button>
+<button class="btn-no" onclick="handleNo()">NO</button>
+</div>
+</div>
+<div id="step-2" class="step hidden">
+<h2>¡Cuidado! Aceptas las reglas...</h2>
+<ul class="rules-list">
+<li>👻 Debes venir **disfrazado**.</li>
+<li>🤝 Respetar a las demás personas y el ambiente.</li>
+<li>🚫 Prohibido el mal rollo.</li>
+</ul>
+<button class="btn-apunto" onclick="handleRegistration()">ME APUNTO</button>
+</div>
+</div>
+<script>
+       const step1 = document.getElementById('step-1');
+       const step2 = document.getElementById('step-2');
+       const videoBg = document.getElementById('video-bg');
+       const videoElement = document.getElementById('halloween-video');
+       function showStep(stepNumber) {
+           if (stepNumber === 2) {
+               step1.classList.remove('visible');
+               step1.classList.add('hidden');
+               setTimeout(() => {
+                   step1.style.display = 'none';
+                   step2.style.display = 'block';
+                   videoBg.classList.remove('hidden');
+                   videoElement.play().catch(error => {
+                       console.log("El autoplay fue bloqueado o falló:", error);
+                   });
+                   setTimeout(() => {
+                       step2.classList.remove('hidden');
+                       step2.classList.add('visible');
+                   }, 10);
+               }, 500);
+           }
+       }
+       function handleNo() {
+           alert("¡Qué lástima! Te la perderás. ¡Vuelve si cambias de opinión!");
+       }
+       function handleRegistration() {
+           alert("¡Te has apuntado! Ahora se abriría el formulario de registro/confirmación con las medidas de seguridad anti-bot.");
+       }
+</script>
+</body>
+</html>
